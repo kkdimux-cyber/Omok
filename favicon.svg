@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Gomoku board with a cute black stone and white stone">
+  <title>Gomoku</title>
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#F3D09B"/>
+      <stop offset="0.55" stop-color="#E3B778"/>
+      <stop offset="1" stop-color="#D09E59"/>
+    </linearGradient>
+    <radialGradient id="blackStone" cx="0.34" cy="0.28" r="0.92">
+      <stop offset="0" stop-color="#71717d"/>
+      <stop offset="0.42" stop-color="#34343c"/>
+      <stop offset="1" stop-color="#101014"/>
+    </radialGradient>
+    <radialGradient id="whiteStone" cx="0.34" cy="0.28" r="0.92">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#F8F3EA"/>
+      <stop offset="1" stop-color="#D6C9B2"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" ry="14" fill="url(#wood)"/>
+
+  <!-- board grid -->
+  <g stroke="#8A6134" stroke-width="1.7" stroke-linecap="round" opacity="0.5">
+    <path d="M24 6 V58"/>
+    <path d="M40 6 V58"/>
+    <path d="M6 24 H58"/>
+    <path d="M6 40 H58"/>
+  </g>
+  <!-- warm inner edge -->
+  <rect x="0.9" y="0.9" width="62.2" height="62.2" rx="13.2" ry="13.2" fill="none" stroke="#A97C3F" stroke-width="1.6" opacity="0.45"/>
+
+  <!-- black stone (bottom left) -->
+  <g>
+    <ellipse cx="24" cy="42.2" rx="12" ry="11.2" fill="#3A2510" opacity="0.22"/>
+    <circle cx="24" cy="40" r="12.2" fill="url(#blackStone)"/>
+    <ellipse cx="19.7" cy="35.5" rx="4" ry="3" fill="#FFFFFF" opacity="0.42" transform="rotate(-25 19.7 35.5)"/>
+    <circle cx="20.7" cy="39" r="1.8" fill="#FFFFFF"/>
+    <circle cx="27.3" cy="39" r="1.8" fill="#FFFFFF"/>
+    <path d="M21.5 43.2 Q24 45.5 26.5 43.2" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- white stone (top right) -->
+  <g>
+    <ellipse cx="40" cy="26.2" rx="12" ry="11.2" fill="#3A2510" opacity="0.20"/>
+    <circle cx="40" cy="24" r="12.2" fill="url(#whiteStone)"/>
+    <circle cx="40" cy="24" r="12.2" fill="none" stroke="#B39F7E" stroke-width="1.1" opacity="0.85"/>
+    <ellipse cx="35.7" cy="19.5" rx="4" ry="3" fill="#FFFFFF" opacity="0.95" transform="rotate(-25 35.7 19.5)"/>
+    <circle cx="36.7" cy="23" r="1.8" fill="#4A3520"/>
+    <circle cx="43.3" cy="23" r="1.8" fill="#4A3520"/>
+    <path d="M37.5 27.2 Q40 29.5 42.5 27.2" fill="none" stroke="#4A3520" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>
