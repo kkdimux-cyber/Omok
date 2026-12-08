@@ -1,31 +1,32 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2118">
-<title>오목 게임 - 컴퓨터와 1대1 무료 대국 (가입 없음)</title>
-<meta name="description" content="가입이나 설치 없이 브라우저에서 바로 두는 무료 오목 게임입니다. 15줄 판에서 컴퓨터와 1대1로 대국하고, 오목 규칙과 이기는 법(열린 3·4, 4-3)도 그림으로 정리했습니다.">
+<title>Gomoku - Play Five in a Row vs Computer, Free (No Sign-up)</title>
+<meta name="description" content="A free Gomoku game you can play in your browser with no sign-up or install. Play 1-on-1 against the computer on a 15×15 board, with illustrated rules and winning tips (open three, open four, 4-3).">
 <link rel="canonical" href="https://seajjang.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seajjang.com/">
-<meta property="og:site_name" content="오목 게임">
-<meta property="og:title" content="오목 게임 - 컴퓨터와 1대1">
-<meta property="og:description" content="15줄 판에서 컴퓨터와 1대1로 두는 무료 오목. 휴대폰·태블릿·PC에서 바로 할 수 있습니다.">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="Gomoku">
+<meta property="og:title" content="Gomoku - Play Five in a Row vs Computer">
+<meta property="og:description" content="A free Gomoku (five in a row) game on a 15×15 board against the computer. Play right away on your phone, tablet or PC.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "오목 게임 - 컴퓨터와 1대1",
-  "alternateName": "Gomoku",
+  "name": "Gomoku - Play Five in a Row vs Computer",
+  "alternateName": "오목 (Omok)",
   "url": "https://seajjang.com/",
-  "description": "15줄 판에서 컴퓨터와 1대1로 두는 무료 오목 게임. 난이도 3단계, 무르기, 규칙과 이기는 법 안내.",
+  "description": "A free Gomoku (five in a row) game played against the computer on a 15×15 board. Three difficulty levels, undo, and illustrated rules and winning tips.",
   "dateModified": "2026-12-08",
   "applicationCategory": "GameApplication",
-  "operatingSystem": "Any (웹 브라우저)",
-  "inLanguage": "ko",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": "en",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
 }
@@ -747,14 +748,14 @@ if (typeof document !== 'undefined') (() => {
   }
   const attrPairs = (el) => el.dataset.i18nAttr.split('|').map((p) => p.split(':'));
   for (const el of document.querySelectorAll('[data-i18n-attr]')) for (const [at, k] of attrPairs(el)) if (!(k in KO)) KO[k] = el.getAttribute(at);
-  let lang = 'ko';
+  let lang = 'en';
   const t = (key, vars) => {
     let s = (lang !== 'ko' && DATA[lang] && DATA[lang][key]) || KO[key] || key;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace('{' + k + '}', v);
     return s;
   };
   function applyLang(code) {
-    lang = LANGS.some(([c]) => c === code) ? code : 'ko';
+    lang = LANGS.some(([c]) => c === code) ? code : 'en';
     for (const el of document.querySelectorAll('[data-i18n]')) {
       const keep = kept.get(el) || [];
       el.innerHTML = t(el.dataset.i18n).replace(/\{(\d+)\}/g, (m, i) => keep[+i] || '');
@@ -1081,8 +1082,8 @@ if (typeof document !== 'undefined') (() => {
 
   new ResizeObserver(resize).observe(canvas);
   $('langSel').addEventListener('change', (e) => setLang(e.target.value));
-  let savedLang = 'ko';
-  try { savedLang = localStorage.getItem(LANG_KEY) || 'ko'; } catch (e) { /* 저장 불가 */ }
+  let savedLang = 'en';
+  try { savedLang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { /* 저장 불가 */ }
   applyLang(savedLang);
   window.__omok = { get state() { return state; }, humanMove, newGame, setLang, t, get lang() { return lang; } }; // 점검용
   newGame();
