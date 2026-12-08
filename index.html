@@ -249,11 +249,46 @@
     .record { font-size: .82rem; }
     .btn-link { padding: 6px 10px; }
   }
+
+  /* 오목판 왼쪽 언어 목록: 넓은 가로 화면(1200px 이상)에서만 */
+  .lang-side { display: none; }
+  @media (min-width: 1200px) and (min-aspect-ratio: 5/4) {
+    .app {
+      max-width: 1400px;
+      grid-template-areas: "lang stage header" "lang stage panel";
+      grid-template-columns: 170px minmax(0, 1fr) 300px;
+    }
+    .lang-side {
+      grid-area: lang; display: flex; flex-direction: column; min-height: 0;
+      align-self: center; max-height: 100%;
+    }
+    .lang-side-title { margin: 0 0 8px; font-weight: 700; color: var(--muted); }
+    .lang-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; padding: 2px; }
+    .lang-list button {
+      min-height: 32px; padding: 4px 12px; font-size: .92rem; text-align: start;
+      background: transparent; border-color: rgba(255,255,255,.08);
+    }
+    .lang-list button[aria-current="true"] { background: var(--accent); border-color: transparent; color: #fff; font-weight: 700; }
+    .controls .lang-sel { display: none; }
+    /* 아랍어처럼 오른쪽→왼쪽 언어에서도 목록은 판 왼쪽에 둔다 (안의 글은 그대로 RTL) */
+    [dir="rtl"] .app { direction: ltr; }
+    [dir="rtl"] .app > header, [dir="rtl"] .app > .panel, [dir="rtl"] .lang-side { direction: rtl; }
+  }
+  /* 세로가 낮은 노트북 화면: 20개가 한 번에 보이도록 촘촘하게 */
+  @media (min-width: 1200px) and (min-aspect-ratio: 5/4) and (max-height: 860px) {
+    .lang-list { gap: 2px; }
+    .lang-list button { min-height: 28px; padding: 2px 10px; font-size: .86rem; }
+    .lang-side-title { margin-bottom: 4px; }
+  }
 </style>
 </head>
 <body>
 <noscript><p class="noscript">이 오목 게임은 자바스크립트가 필요합니다 (This game requires JavaScript). 아래의 규칙과 이기는 법은 그대로 읽을 수 있습니다.</p></noscript>
 <div class="app" id="top">
+  <nav class="lang-side" id="langSide" aria-label="Language">
+    <p class="lang-side-title"><span aria-hidden="true">🌐</span> Language</p>
+    <div class="lang-list" id="langList"></div>
+  </nav>
   <header>
     <h1 data-i18n="app.name">오목</h1>
     <div class="header-right">
@@ -653,9 +688,14 @@ if (typeof document !== 'undefined') (() => {
     const md = document.querySelector('meta[name="description"]'); if (md) md.content = t('doc.desc');
     try { $('updatedTime').textContent = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(2026, 11, 8)); } catch (e) { /* 날짜 형식 미지원 */ }
     $('langSel').value = lang;
+    for (const b of $('langList').children) b.setAttribute('aria-current', String(b.dataset.lang === lang));
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 저장 불가 */ }
   }
   for (const [code, name] of LANGS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.lang = code; b.lang = code; b.textContent = name;
+    b.addEventListener('click', () => setLang(code));
+    $('langList').append(b);
     const o = document.createElement('option');
     o.value = code; o.textContent = name; o.lang = code;
     $('langSel').append(o);
