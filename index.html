@@ -4,17 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2118">
-<title>오목 게임 - 컴퓨터와 1대1 (무료, 가입 없음)</title>
-<meta name="description" content="가입 없이 바로 하는 무료 오목 게임입니다. 15줄 판에서 컴퓨터와 1대1로 두고, 난이도 3단계와 무르기를 지원합니다. 사용법, 규칙, 이기는 전략도 함께 정리했습니다.">
+<title>오목 게임 - 컴퓨터와 1대1 무료 대국 (가입 없음)</title>
+<meta name="description" content="가입이나 설치 없이 브라우저에서 바로 두는 무료 오목 게임입니다. 15줄 판에서 컴퓨터와 1대1로 대국하고, 오목 규칙과 이기는 법(열린 3·4, 4-3)도 그림으로 정리했습니다.">
+<link rel="canonical" href="https://kkdimux-cyber.github.io/Omok/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://kkdimux-cyber.github.io/Omok/">
+<meta property="og:site_name" content="오목 게임">
 <meta property="og:title" content="오목 게임 - 컴퓨터와 1대1">
 <meta property="og:description" content="15줄 판에서 컴퓨터와 1대1로 두는 무료 오목. 휴대폰·태블릿·PC에서 바로 할 수 있습니다.">
 <meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "오목 게임 - 컴퓨터와 1대1",
+  "alternateName": "Gomoku",
+  "url": "https://kkdimux-cyber.github.io/Omok/",
+  "description": "15줄 판에서 컴퓨터와 1대1로 두는 무료 오목 게임. 난이도 3단계, 무르기, 규칙과 이기는 법 안내.",
+  "dateModified": "2026-12-08",
   "applicationCategory": "GameApplication",
   "operatingSystem": "Any (웹 브라우저)",
   "inLanguage": "ko",
@@ -208,6 +216,12 @@
   .stones .dot { width: .85em; height: .85em; }
   .stones .gap { width: .85em; height: .85em; border: 1px dashed rgba(40,25,10,.6); border-radius: 50%; }
 
+  .figs { display: flex; flex-wrap: wrap; gap: 12px; }
+  .fig { margin: 12px 0 16px; }
+  .fig svg { display: block; max-width: 100%; height: auto; }
+  .fig figcaption { font-size: .9rem; color: var(--muted); margin-top: 6px; max-width: 300px; }
+  .updated { font-size: .85rem; color: var(--muted); }
+  .noscript { margin: 0; padding: 12px 16px; background: #5a2a22; color: #fff; text-align: center; }
   /* 광고 자리: 본문 안에서만, 게임 화면과 멀리. 설정 전에는 숨김 */
   .ad { margin: 40px 0; text-align: center; }
   .ad[hidden] { display: none; }
@@ -216,6 +230,7 @@
 </style>
 </head>
 <body>
+<noscript><p class="noscript">이 오목 게임은 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요. 아래의 규칙과 이기는 법은 그대로 읽을 수 있습니다.</p></noscript>
 <div class="app" id="top">
   <header>
     <h1>오목</h1>
@@ -253,18 +268,20 @@
 <article class="guide" id="guide" aria-label="오목 안내">
   <section id="intro">
     <h2>오목 게임 안내</h2>
-    <p class="lead">바둑판 위에 흑과 백이 번갈아 돌을 놓다가, 한 줄에 다섯 개를 먼저 잇는 쪽이 이기는 놀이입니다.
-      이 페이지에서는 회원가입이나 설치 없이 브라우저에서 바로 컴퓨터와 1대1로 둘 수 있습니다.</p>
+    <p class="lead">오목은 바둑판 위에 흑과 백이 번갈아 돌을 놓다가, 한 줄에 다섯 개를 먼저 잇는 쪽이 이기는 놀이입니다. 영어로는 고모쿠(Gomoku)라고 부릅니다.
+      이 페이지에서는 회원가입이나 설치 없이 브라우저에서 바로 컴퓨터와 1대1로 온라인 오목을 둘 수 있습니다.</p>
     <ul>
       <li>15×15줄 판, 나는 흑으로 먼저 두고 컴퓨터는 백으로 둡니다.</li>
       <li>쉬움·보통·어려움 세 가지 난이도와 무르기를 지원합니다.</li>
       <li>휴대폰·태블릿·PC 어디서나 화면 크기에 맞춰 판이 커지고 작아집니다.</li>
     </ul>
+    <p>오목의 유래와 렌주 같은 다른 규칙이 궁금하다면 <a href="https://ko.wikipedia.org/wiki/%EC%98%A4%EB%AA%A9" rel="noopener" target="_blank">위키백과의 오목 문서</a>를 참고하세요.</p>
+    <p class="updated">마지막 업데이트: <time datetime="2026-12-08">2026년 12월 8일</time></p>
     <nav aria-label="안내 목차">
       <ul class="toc">
-        <li><a href="#usage">사용법</a></li>
-        <li><a href="#rules">규칙</a></li>
-        <li><a href="#strategy">이기는 전략</a></li>
+        <li><a href="#usage">게임 사용법</a></li>
+        <li><a href="#rules">오목 규칙</a></li>
+        <li><a href="#strategy">오목 이기는 법</a></li>
         <li><a href="#faq">자주 묻는 질문</a></li>
       </ul>
     </nav>
@@ -276,7 +293,7 @@
   </div>
 
   <section id="usage">
-    <h2>사용법</h2>
+    <h2>게임 사용법</h2>
     <h3>돌 놓는 방법</h3>
     <ul>
       <li><b>컴퓨터(마우스)</b>: 원하는 교차점을 클릭하면 바로 놓입니다. 마우스를 올리면 흐린 돌로 미리 보입니다.</li>
@@ -296,7 +313,7 @@
   </section>
 
   <section id="rules">
-    <h2>규칙</h2>
+    <h2>오목 규칙</h2>
     <h3>기본 규칙</h3>
     <ul>
       <li>15×15줄 판의 교차점에 흑과 백이 한 수씩 번갈아 둡니다. 흑(<span class="dot black"></span> 나)이 먼저 두고, 백(<span class="dot white"></span> 컴퓨터)이 뒤에 둡니다.</li>
@@ -315,7 +332,7 @@
   </section>
 
   <section id="strategy">
-    <h2>이기는 전략</h2>
+    <h2>오목 이기는 법</h2>
     <p>오목은 규칙이 단순하지만, 몇 가지 모양을 알아 두면 훨씬 쉽게 이길 수 있습니다. 아래 용어는 이 게임의 컴퓨터도 판단에 쓰는 모양입니다.</p>
     <h3>1. 가운데에서 시작하기</h3>
     <p>판 가장자리는 한쪽이 막혀 있어 다섯 개를 이을 수 있는 방향이 줄어듭니다. 첫 몇 수는 가운데 가까이에 두어 네 방향 모두로 뻗을 여지를 남기세요.</p>
@@ -325,8 +342,22 @@
       <li><b>열린 4</b>: 양쪽 끝이 모두 비어 있는 4개 줄입니다. 상대는 한 번에 한쪽만 막을 수 있으니, 열린 4가 생기면 승부가 끝난 것과 같습니다.</li>
       <li>그래서 <b>상대의 열린 3은 보는 즉시 막는 것</b>이 기본입니다. 한 칸 띈 모양(<span class="stones" aria-label="백 백 빈칸 백"><span class="dot white"></span><span class="dot white"></span><span class="gap"></span><span class="dot white"></span></span>)도 열린 3과 똑같이 위험합니다.</li>
     </ul>
+    <div class="figs">
+    <figure class="fig">
+      <svg class="diagram" viewBox="0 0 252 84" width="252" height="84" role="img" aria-labelledby="fig-open3-t"><title id="fig-open3-t">열린 3: 가로로 흑돌 3개가 이어져 있고 양쪽 끝 두 칸이 모두 비어 있는 모양. 빨간 점은 흑이 다음에 두면 열린 4가 되는 자리</title><rect width="252" height="84" rx="6" fill="#dcb36b"/><g stroke="#3a2a14" stroke-width="1"><line x1="14" y1="14" x2="238" y2="14"/><line x1="14" y1="42" x2="238" y2="42"/><line x1="14" y1="70" x2="238" y2="70"/><line x1="14" y1="14" x2="14" y2="70"/><line x1="42" y1="14" x2="42" y2="70"/><line x1="70" y1="14" x2="70" y2="70"/><line x1="98" y1="14" x2="98" y2="70"/><line x1="126" y1="14" x2="126" y2="70"/><line x1="154" y1="14" x2="154" y2="70"/><line x1="182" y1="14" x2="182" y2="70"/><line x1="210" y1="14" x2="210" y2="70"/><line x1="238" y1="14" x2="238" y2="70"/></g><circle cx="70" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="98" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="126" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="42" cy="42" r="7" fill="#e0573b"/><circle cx="154" cy="42" r="7" fill="#e0573b"/></svg>
+      <figcaption><b>열린 3</b> — 양 끝(빨간 점)이 비어 있어, 흑이 한 수 더 두면 막을 수 없는 열린 4가 됩니다.</figcaption>
+    </figure>
+    <figure class="fig">
+      <svg class="diagram" viewBox="0 0 252 84" width="252" height="84" role="img" aria-labelledby="fig-open4-t"><title id="fig-open4-t">열린 4: 가로로 흑돌 4개가 이어져 있고 양쪽 끝이 비어 있는 모양. 백이 한쪽을 막아도 흑이 다른 쪽에 두어 5개를 잇는다</title><rect width="252" height="84" rx="6" fill="#dcb36b"/><g stroke="#3a2a14" stroke-width="1"><line x1="14" y1="14" x2="238" y2="14"/><line x1="14" y1="42" x2="238" y2="42"/><line x1="14" y1="70" x2="238" y2="70"/><line x1="14" y1="14" x2="14" y2="70"/><line x1="42" y1="14" x2="42" y2="70"/><line x1="70" y1="14" x2="70" y2="70"/><line x1="98" y1="14" x2="98" y2="70"/><line x1="126" y1="14" x2="126" y2="70"/><line x1="154" y1="14" x2="154" y2="70"/><line x1="182" y1="14" x2="182" y2="70"/><line x1="210" y1="14" x2="210" y2="70"/><line x1="238" y1="14" x2="238" y2="70"/></g><circle cx="70" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="98" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="126" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="154" cy="42" r="12" fill="#111" stroke="#555"/><circle cx="42" cy="42" r="7" fill="#e0573b"/><circle cx="182" cy="42" r="7" fill="#e0573b"/></svg>
+      <figcaption><b>열린 4</b> — 백은 빨간 점 중 한 곳만 막을 수 있으므로, 흑이 다음 수에 다섯을 잇습니다.</figcaption>
+    </figure>
+    </div>
     <h3>3. 한 수로 두 군데 위협하기 (4-3)</h3>
     <p>한 수로 4와 열린 3을 동시에 만들면, 상대가 4를 막는 사이에 3을 열린 4로 키워 이길 수 있습니다. 자유 오목에서는 3-3(열린 3 두 개)이나 4-4도 허용되므로, 두 줄이 만나는 교차점을 노려 보세요.</p>
+    <figure class="fig">
+      <svg class="diagram" viewBox="0 0 196 196" width="196" height="196" role="img" aria-labelledby="fig-43-t"><title id="fig-43-t">4-3 만들기: 빨간 테두리 자리에 흑을 두면 가로로 4개(왼쪽은 백이 막음)와 세로로 열린 3이 동시에 생기는 모양</title><rect width="196" height="196" rx="6" fill="#dcb36b"/><g stroke="#3a2a14" stroke-width="1"><line x1="14" y1="14" x2="182" y2="14"/><line x1="14" y1="42" x2="182" y2="42"/><line x1="14" y1="70" x2="182" y2="70"/><line x1="14" y1="98" x2="182" y2="98"/><line x1="14" y1="126" x2="182" y2="126"/><line x1="14" y1="154" x2="182" y2="154"/><line x1="14" y1="182" x2="182" y2="182"/><line x1="14" y1="14" x2="14" y2="182"/><line x1="42" y1="14" x2="42" y2="182"/><line x1="70" y1="14" x2="70" y2="182"/><line x1="98" y1="14" x2="98" y2="182"/><line x1="126" y1="14" x2="126" y2="182"/><line x1="154" y1="14" x2="154" y2="182"/><line x1="182" y1="14" x2="182" y2="182"/></g><circle cx="14" cy="98" r="12" fill="#f2efe8" stroke="#8a8478"/><circle cx="42" cy="98" r="12" fill="#111" stroke="#555"/><circle cx="70" cy="98" r="12" fill="#111" stroke="#555"/><circle cx="98" cy="98" r="12" fill="#111" stroke="#555"/><circle cx="126" cy="126" r="12" fill="#111" stroke="#555"/><circle cx="126" cy="154" r="12" fill="#111" stroke="#555"/><circle cx="126" cy="98" r="12" fill="none" stroke="#e0573b" stroke-width="3"/></svg>
+      <figcaption><b>4-3</b> — 빨간 테두리 자리에 두면 가로 4와 세로 열린 3이 한 번에 생깁니다. 백이 4를 막는 사이 3을 열린 4로 키우면 이깁니다.</figcaption>
+    </figure>
     <h3>4. 막을 때도 공격을 생각하기</h3>
     <p>상대의 줄을 막을 자리가 두 곳이라면, 내 돌과 이어지는 쪽을 고르세요. 막는 수가 동시에 내 줄을 키우는 수가 되면 주도권을 되찾을 수 있습니다.</p>
     <h3>5. 먼저 4를 만들어 시간 벌기</h3>
