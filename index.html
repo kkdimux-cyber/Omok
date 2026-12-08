@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2118">
+<title>오목 게임 - 컴퓨터와 1대1 (무료, 가입 없음)</title>
+<meta name="description" content="가입 없이 바로 하는 무료 오목 게임입니다. 15줄 판에서 컴퓨터와 1대1로 두고, 난이도 3단계와 무르기를 지원합니다. 사용법, 규칙, 이기는 전략도 함께 정리했습니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오목 게임 - 컴퓨터와 1대1">
+<meta property="og:description" content="15줄 판에서 컴퓨터와 1대1로 두는 무료 오목. 휴대폰·태블릿·PC에서 바로 할 수 있습니다.">
+<meta property="og:locale" content="ko_KR">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "오목 게임 - 컴퓨터와 1대1",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any (웹 브라우저)",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<!--
+  ===== 구글 애드센스 설정 =====
+  1) 애드센스 승인을 받은 뒤 아래 두 줄의 ca-pub-0000000000000000 을 내 게시자 ID로 바꾸고 주석(<!- - - ->)을 푸세요.
+  2) 이 파일 아래쪽 게임 코드의 ADSENSE_SLOTS 에 광고 단위 ID(숫자)를 넣으면 본문의 광고 자리 2곳이 켜집니다.
+  3) 애드센스의 '자동 광고'는 끄세요. 자동 광고는 게임판이나 버튼 바로 옆에 광고를 넣을 수 있습니다.
+-->
+<!-- <meta name="google-adsense-account" content="ca-pub-0000000000000000"> -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script> -->
+<style>
+  :root {
+    --bg: #2b2118;
+    --panel: #3a2d21;
+    --ink: #f4eadb;
+    --muted: #c9b79f;
+    --wood: #dcb36b;
+    --wood-dark: #c69a4f;
+    --accent: #e0573b;
+    --ok: #6fbf73;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: var(--bg); }
+  body {
+    background: var(--bg) radial-gradient(circle at 30% 0%, #3b2c1f, transparent 900px) no-repeat;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100dvh;
+  }
+  .app {
+    height: 100vh; height: 100dvh;
+    display: grid;
+    grid-template-areas: "header" "stage" "panel";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+             max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { font-size: clamp(1.15rem, 4vw, 1.6rem); margin: 0; letter-spacing: .02em; }
+  .record { font-size: .9rem; color: var(--muted); white-space: nowrap; }
+  .record b { color: var(--ink); }
+
+  header { grid-area: header; }
+  .stage { grid-area: stage; display: grid; place-items: center; min-height: 0; container-type: size; }
+  .panel { grid-area: panel; }
+  .board-wrap {
+    /* 남은 공간(가로·세로) 안에 들어가는 가장 큰 정사각형 */
+    width: min(100cqw, 100cqh, 760px);
+    aspect-ratio: 1 / 1;
+    position: relative;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--wood), var(--wood-dark));
+    box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 2px rgba(0,0,0,.15);
+  }
+  canvas {
+    width: 100%; height: 100%; display: block;
+    touch-action: none; /* 더블탭 확대, 스크롤 방지 */
+    cursor: pointer;
+    /* border-radius를 주면 모서리 칸의 바깥쪽이 눌리지 않으므로 캔버스는 각지게 둔다 */
+  }
+
+  .panel { display: grid; gap: 8px; }
+  .status {
+    text-align: center; font-weight: 600; font-size: 1.05rem;
+    padding: 10px; border-radius: var(--radius); background: var(--panel);
+    min-height: 44px;
+  }
+  .status.win { background: #2f5230; }
+  .status.lose { background: #5a2a22; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button, select {
+    font: inherit; font-size: 1rem;
+    min-height: 44px; padding: 8px 16px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,.12);
+    background: var(--panel); color: var(--ink);
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:hover:not(:disabled), select:hover { border-color: rgba(255,255,255,.35); }
+  button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 3px solid #ffd37a; outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 700; }
+  #confirmBtn { display: none; }
+  body.touch #confirmBtn { display: inline-block; }
+  label.sel { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+  .hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 0; }
+
+  /* 가로 화면(휴대폰 가로, 태블릿 가로, 데스크톱): 판 옆에 패널 */
+  @media (min-aspect-ratio: 5/4) and (min-width: 560px) {
+    .app {
+      grid-template-areas: "stage header" "stage panel";
+      grid-template-columns: minmax(0, 1fr) clamp(200px, 28vw, 300px);
+      grid-template-rows: auto 1fr;
+    }
+    header { flex-direction: column; align-items: stretch; }
+    .panel { align-content: start; }
+    .controls { flex-direction: column; align-items: stretch; }
+    label.sel { justify-content: space-between; }
+  }
+  /* 세로가 아주 낮은 가로 화면: 버튼을 촘촘하게 */
+  @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
+    .app { gap: 6px; }
+    .panel, .controls { gap: 5px; }
+    button, select { min-height: 40px; padding: 4px 12px; font-size: .95rem; }
+    .status { padding: 6px; min-height: 36px; font-size: .95rem; }
+    .hint { display: none; }
+  }
+  /* 아주 작은 세로 화면 */
+  @media (max-width: 360px) {
+    .controls { gap: 6px; }
+    button, select { padding: 6px 10px; font-size: .95rem; }
+    .hint { font-size: .8rem; }
+  }
+
+  .overlay {
+    position: fixed; inset: 0; display: none; place-items: center;
+    background: rgba(0,0,0,.55); z-index: 10; padding: 20px;
+  }
+  .overlay.show { display: grid; }
+  .dialog {
+    background: var(--panel); border-radius: 16px; padding: 24px; text-align: center;
+    width: min(340px, 100%); box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .dialog h2 { margin: 0 0 8px; font-size: 1.6rem; }
+  .dialog p { margin: 0 0 18px; color: var(--muted); }
+  .dialog .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  /* 머리글 오른쪽: 전적 + 안내 링크 */
+  .header-right { display: flex; align-items: center; gap: 6px 10px; }
+  .btn-link {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: var(--panel);
+    color: var(--ink); text-decoration: none; font-size: .95rem; white-space: nowrap;
+  }
+  .btn-link:hover { border-color: rgba(255,255,255,.35); }
+  .btn-link:focus-visible, .guide a:focus-visible { outline: 3px solid #ffd37a; outline-offset: 2px; }
+  @media (min-aspect-ratio: 5/4) and (min-width: 560px) {
+    .header-right { justify-content: space-between; flex-wrap: wrap; }
+  }
+
+  /* 게임 아래 본문: 사용법·규칙·전략·자주 묻는 질문 */
+  .guide {
+    max-width: 760px; margin: 0 auto; padding: 56px 18px 72px;
+    line-height: 1.75; font-size: 1rem;
+  }
+  .guide h2 {
+    font-size: 1.35rem; margin: 48px 0 12px; padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,.1); scroll-margin-top: 16px;
+  }
+  .guide > section:first-of-type h2 { border-top: 0; margin-top: 0; }
+  .guide h3 { margin: 22px 0 6px; font-size: 1.05rem; color: #ffd37a; }
+  .guide p { margin: 0 0 12px; }
+  .guide ul, .guide ol { margin: 0 0 12px; padding-left: 1.3em; }
+  .guide li { margin: 5px 0; }
+  .guide a { color: #ffd37a; }
+  .guide .lead { color: var(--muted); }
+  .toc {
+    display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 16px 0 0;
+  }
+  .toc a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px;
+    border-radius: 999px; background: var(--panel); color: var(--ink); text-decoration: none;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  .guide details {
+    border: 1px solid rgba(255,255,255,.1); border-radius: 10px; margin: 8px 0; background: rgba(0,0,0,.15);
+  }
+  .guide summary { cursor: pointer; padding: 12px 14px; font-weight: 600; min-height: 44px; }
+  .guide details[open] summary { border-bottom: 1px solid rgba(255,255,255,.08); }
+  .guide details > div { padding: 10px 14px 12px; color: var(--muted); }
+  .guide kbd {
+    font-family: inherit; font-size: .85em; padding: 1px 6px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06);
+  }
+  .back-top { display: inline-block; margin-top: 32px; }
+  .dot { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.05em; }
+  .dot.black { background: #111; border: 1px solid #777; }
+  .dot.white { background: #eee; }
+  .dot.red { background: var(--accent); width: .5em; height: .5em; vertical-align: .1em; }
+  .stones { display: inline-flex; gap: 2px; align-items: center; padding: 2px 4px; border-radius: 6px; background: var(--wood); vertical-align: -.2em; }
+  .stones .dot { width: .85em; height: .85em; }
+  .stones .gap { width: .85em; height: .85em; border: 1px dashed rgba(40,25,10,.6); border-radius: 50%; }
+
+  /* 광고 자리: 본문 안에서만, 게임 화면과 멀리. 설정 전에는 숨김 */
+  .ad { margin: 40px 0; text-align: center; }
+  .ad[hidden] { display: none; }
+  .ad-label { display: block; font-size: .75rem; color: var(--muted); margin-bottom: 4px; letter-spacing: .05em; }
+  .ad ins { min-height: 100px; }
+</style>
+</head>
+<body>
+<div class="app" id="top">
+  <header>
+    <h1>오목</h1>
+    <div class="header-right">
+      <div class="record" aria-label="전적">승 <b id="wins">0</b> · 패 <b id="losses">0</b> · 무 <b id="draws">0</b></div>
+      <a class="btn-link" id="helpBtn" href="#guide" aria-label="사용법, 규칙, 자주 묻는 질문 보기">? 도움말</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" tabindex="0" role="grid" aria-label="15줄 오목판. 방향키로 이동하고 Enter로 돌을 놓습니다."></canvas>
+    </div>
+  </main>
+
+  <section class="panel">
+    <div id="status" class="status" role="status" aria-live="polite">당신의 차례입니다 (흑)</div>
+    <div class="controls">
+      <button id="confirmBtn" class="primary" disabled>여기에 두기</button>
+      <button id="newBtn">새 게임</button>
+      <button id="undoBtn" disabled>무르기</button>
+      <label class="sel">난이도
+        <select id="level">
+          <option value="easy">쉬움</option>
+          <option value="normal" selected>보통</option>
+          <option value="hard">어려움</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" id="hint">가로·세로·대각선으로 5개를 먼저 이으면 승리!</p>
+  </section>
+</div>
+
+
+<article class="guide" id="guide" aria-label="오목 안내">
+  <section id="intro">
+    <h2>오목 게임 안내</h2>
+    <p class="lead">바둑판 위에 흑과 백이 번갈아 돌을 놓다가, 한 줄에 다섯 개를 먼저 잇는 쪽이 이기는 놀이입니다.
+      이 페이지에서는 회원가입이나 설치 없이 브라우저에서 바로 컴퓨터와 1대1로 둘 수 있습니다.</p>
+    <ul>
+      <li>15×15줄 판, 나는 흑으로 먼저 두고 컴퓨터는 백으로 둡니다.</li>
+      <li>쉬움·보통·어려움 세 가지 난이도와 무르기를 지원합니다.</li>
+      <li>휴대폰·태블릿·PC 어디서나 화면 크기에 맞춰 판이 커지고 작아집니다.</li>
+    </ul>
+    <nav aria-label="안내 목차">
+      <ul class="toc">
+        <li><a href="#usage">사용법</a></li>
+        <li><a href="#rules">규칙</a></li>
+        <li><a href="#strategy">이기는 전략</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <div class="ad" data-ad="guideTop" hidden aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <section id="usage">
+    <h2>사용법</h2>
+    <h3>돌 놓는 방법</h3>
+    <ul>
+      <li><b>컴퓨터(마우스)</b>: 원하는 교차점을 클릭하면 바로 놓입니다. 마우스를 올리면 흐린 돌로 미리 보입니다.</li>
+      <li><b>휴대폰·태블릿(터치)</b>: 한 번 누르면 노란 테두리의 <b>미리보기 돌</b>이 나옵니다. 같은 자리를 <b>한 번 더 누르거나</b> <b>[여기에 두기]</b>를 누르면 놓입니다. 다른 자리를 누르면 미리보기가 그쪽으로 옮겨 갑니다.</li>
+      <li><b>키보드</b>: <kbd>Tab</kbd>으로 판을 선택한 뒤 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>로 노란 칸을 옮기고 <kbd>Enter</kbd> 또는 <kbd>Space</kbd>로 놓습니다.</li>
+      <li>내가 두면 컴퓨터가 바로 이어서 둡니다. "컴퓨터가 생각하는 중…"이 보이는 동안에는 둘 수 없습니다.</li>
+    </ul>
+    <h3>버튼과 표시</h3>
+    <ul>
+      <li><b>새 게임</b>: 판을 비우고 처음부터 다시 시작합니다.</li>
+      <li><b>무르기</b>: 내 마지막 수와 그에 대한 컴퓨터의 수를 함께 되돌립니다. 여러 번 누를 수 있습니다.</li>
+      <li><b>난이도</b>: 게임 중에 바꿔도 컴퓨터의 다음 수부터 적용됩니다.</li>
+      <li>돌 위의 <span class="dot red"></span> <b>빨간 점</b>은 마지막으로 둔 수입니다.</li>
+      <li>승부가 나면 이어진 다섯 돌 위에 빨간 선이 그어지고 결과 창이 뜹니다. <b>[판 보기]</b>로 끝난 판을 볼 수 있습니다.</li>
+      <li>화면 위쪽의 <b>승·패·무</b>는 지금까지의 전적입니다.</li>
+    </ul>
+  </section>
+
+  <section id="rules">
+    <h2>규칙</h2>
+    <h3>기본 규칙</h3>
+    <ul>
+      <li>15×15줄 판의 교차점에 흑과 백이 한 수씩 번갈아 둡니다. 흑(<span class="dot black"></span> 나)이 먼저 두고, 백(<span class="dot white"></span> 컴퓨터)이 뒤에 둡니다.</li>
+      <li>이미 돌이 있는 자리에는 둘 수 없고, 놓은 돌은 옮기거나 뺄 수 없습니다.</li>
+    </ul>
+    <h3>이기는 방법</h3>
+    <ul>
+      <li><b>가로, 세로, 대각선(두 방향)</b> 중 한 줄로 내 돌 <b>5개를 빈칸 없이 연속</b>으로 먼저 이으면 이깁니다.</li>
+      <li>사이에 빈칸이 있거나(<span class="stones" aria-label="흑 흑 빈칸 흑 흑"><span class="dot black"></span><span class="dot black"></span><span class="gap"></span><span class="dot black"></span><span class="dot black"></span></span>) 상대 돌이 끼어 있으면(<span class="stones" aria-label="흑 흑 백 흑 흑"><span class="dot black"></span><span class="dot black"></span><span class="dot white"></span><span class="dot black"></span><span class="dot black"></span></span>) 이은 것이 아닙니다.</li>
+      <li>6개 이상 이어져도 이긴 것으로 봅니다.</li>
+    </ul>
+    <h3>무승부</h3>
+    <p>225칸이 모두 찰 때까지 아무도 5개를 잇지 못하면 무승부입니다.</p>
+    <h3>금수(금지된 수)</h3>
+    <p>이 게임은 <b>자유 오목</b>입니다. 3-3, 4-4, 6목 같은 금수 규칙(렌주 규칙)이 없어서, 흑도 백도 어느 빈자리에나 둘 수 있습니다.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>이기는 전략</h2>
+    <p>오목은 규칙이 단순하지만, 몇 가지 모양을 알아 두면 훨씬 쉽게 이길 수 있습니다. 아래 용어는 이 게임의 컴퓨터도 판단에 쓰는 모양입니다.</p>
+    <h3>1. 가운데에서 시작하기</h3>
+    <p>판 가장자리는 한쪽이 막혀 있어 다섯 개를 이을 수 있는 방향이 줄어듭니다. 첫 몇 수는 가운데 가까이에 두어 네 방향 모두로 뻗을 여지를 남기세요.</p>
+    <h3>2. '열린 3'과 '열린 4' 알아보기</h3>
+    <ul>
+      <li><b>열린 3</b>: 양쪽 끝이 모두 비어 있는 3개 줄입니다. 그대로 두면 다음 수에 열린 4가 됩니다.</li>
+      <li><b>열린 4</b>: 양쪽 끝이 모두 비어 있는 4개 줄입니다. 상대는 한 번에 한쪽만 막을 수 있으니, 열린 4가 생기면 승부가 끝난 것과 같습니다.</li>
+      <li>그래서 <b>상대의 열린 3은 보는 즉시 막는 것</b>이 기본입니다. 한 칸 띈 모양(<span class="stones" aria-label="백 백 빈칸 백"><span class="dot white"></span><span class="dot white"></span><span class="gap"></span><span class="dot white"></span></span>)도 열린 3과 똑같이 위험합니다.</li>
+    </ul>
+    <h3>3. 한 수로 두 군데 위협하기 (4-3)</h3>
+    <p>한 수로 4와 열린 3을 동시에 만들면, 상대가 4를 막는 사이에 3을 열린 4로 키워 이길 수 있습니다. 자유 오목에서는 3-3(열린 3 두 개)이나 4-4도 허용되므로, 두 줄이 만나는 교차점을 노려 보세요.</p>
+    <h3>4. 막을 때도 공격을 생각하기</h3>
+    <p>상대의 줄을 막을 자리가 두 곳이라면, 내 돌과 이어지는 쪽을 고르세요. 막는 수가 동시에 내 줄을 키우는 수가 되면 주도권을 되찾을 수 있습니다.</p>
+    <h3>5. 먼저 4를 만들어 시간 벌기</h3>
+    <p>내가 4를 만들면 상대는 반드시 그 자리를 막아야 합니다. 상대에게 위협이 있을 때, 내 쪽에서 연달아 4를 만들 수 있다면 상대가 응수하는 동안 유리한 모양을 쌓을 수 있습니다.</p>
+    <h3>6. 난이도 올리며 연습하기</h3>
+    <p>처음에는 <b>쉬움</b>에서 열린 3·4 모양에 익숙해지고, 이기기 시작하면 <b>보통</b>, <b>어려움</b>으로 올려 보세요. 진 판은 <b>무르기</b>로 몇 수 되돌려 다른 수를 시험해 보는 것도 좋은 연습입니다.</p>
+  </section>
+
+  <div class="ad" data-ad="guideMid" hidden aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+
+  <section id="faq">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>회원가입이나 로그인이 필요한가요?</summary>
+      <div>아니요. 페이지를 열면 바로 할 수 있습니다. 이름, 이메일 같은 개인정보는 받지 않습니다.</div></details>
+    <details><summary>휴대폰에서 누르면 왜 바로 안 놓이나요?</summary>
+      <div>휴대폰 화면에서는 칸이 작아 엉뚱한 곳에 놓이기 쉬워서, 한 번 누르면 미리보기만 보여 줍니다. 같은 자리를 한 번 더 누르거나 [여기에 두기]를 누르면 놓입니다.</div></details>
+    <details><summary>컴퓨터가 먼저 두게 할 수 있나요?</summary>
+      <div>아니요. 오목은 흑이 먼저 두고, 이 게임에서는 내가 항상 흑이라 언제나 내가 먼저 둡니다.</div></details>
+    <details><summary>난이도마다 무엇이 다른가요?</summary>
+      <div><b>쉬움</b>: 괜찮은 자리 몇 곳 중에서 무작위로 둡니다. <b>보통</b>: 지금 가장 좋은 자리에 둡니다. <b>어려움</b>: 내가 다음에 어디에 둘지까지 내다보고 둡니다. 어느 난이도든 바로 이길 수 있으면 이기고, 내가 다섯을 만들기 직전이면 막습니다.</div></details>
+    <details><summary>무르기는 몇 번까지 되나요?</summary>
+      <div>제한이 없습니다. 첫 수까지 되돌릴 수 있고, 게임이 끝난 뒤에도 무르기로 마지막 수를 되돌려 이어서 둘 수 있습니다.</div></details>
+    <details><summary>3-3(쌍삼)을 만들어도 되나요?</summary>
+      <div>네. 자유 오목이라 3-3, 4-4 모두 둘 수 있습니다. 컴퓨터도 같은 규칙으로 둡니다.</div></details>
+    <details><summary>6개를 이으면 어떻게 되나요?</summary>
+      <div>이긴 것으로 봅니다. 5개 이상 연속이면 모두 승리입니다.</div></details>
+    <details><summary>전적은 어디에 저장되나요?</summary>
+      <div>지금 쓰는 브라우저 안에만 저장됩니다. 다른 기기나 다른 브라우저와는 공유되지 않고, 브라우저 기록(사이트 데이터)을 지우거나 시크릿 창을 닫으면 사라집니다.
+        <div style="margin-top:10px"><button id="resetRecordBtn">전적 초기화</button></div></div></details>
+    <details><summary>화면을 가로로 돌려도 되나요?</summary>
+      <div>네. 가로 화면에서는 버튼이 판 옆으로, 세로 화면에서는 판 아래로 옮겨져 판이 최대한 크게 보입니다.</div></details>
+  </section>
+
+  <section id="privacy">
+    <h2>개인정보 및 광고 안내</h2>
+    <p>이 게임은 회원 정보를 받지 않으며, 승·패·무 전적만 지금 쓰는 브라우저의 저장 공간(localStorage)에 보관합니다. 이 정보는 서버로 보내지 않습니다.</p>
+    <p>이 사이트에는 Google 애드센스 광고가 표시될 수 있습니다. Google을 비롯한 제3자 공급업체는 쿠키를 사용해 사용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재합니다.
+      Google이 광고 쿠키를 사용하는 방식은 <a href="https://policies.google.com/technologies/ads?hl=ko" rel="noopener" target="_blank">Google 광고 정책 안내</a>에서 볼 수 있고,
+      맞춤 광고는 <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있습니다.</p>
+  </section>
+
+  <a class="back-top" href="#top">게임으로 돌아가기</a>
+</article>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="dialog">
+    <h2 id="resultTitle">승리!</h2>
+    <p id="resultText"></p>
+    <div class="row">
+      <button id="againBtn" class="primary">다시 하기</button>
+      <button id="viewBtn">판 보기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 게임 규칙과 컴퓨터 AI (화면과 분리) ===================== */
+const GomokuCore = (() => {
+  const N = 15;
+  const EMPTY = 0, BLACK = 1, WHITE = 2;
+  const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+  const createBoard = () => new Array(N * N).fill(EMPTY);
+  const inside = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+  const get = (b, r, c) => b[r * N + c];
+  const other = (p) => (p === BLACK ? WHITE : BLACK);
+
+  // 원래 판은 그대로 두고 새 판을 돌려준다
+  function place(board, r, c, p) {
+    if (!inside(r, c) || get(board, r, c) !== EMPTY) return null;
+    const next = board.slice();
+    next[r * N + c] = p;
+    return next;
+  }
+
+  // (r,c)에 놓인 돌 기준으로 5개 이상 연속이면 그 칸들을 돌려준다
+  function checkWin(board, r, c) {
+    const p = get(board, r, c);
+    if (p === EMPTY) return null;
+    for (const [dr, dc] of DIRS) {
+      const line = [[r, c]];
+      for (let s = 1; inside(r + dr * s, c + dc * s) && get(board, r + dr * s, c + dc * s) === p; s++) line.push([r + dr * s, c + dc * s]);
+      for (let s = 1; inside(r - dr * s, c - dc * s) && get(board, r - dr * s, c - dc * s) === p; s++) line.unshift([r - dr * s, c - dc * s]);
+      if (line.length >= 5) return line;
+    }
+    return null;
+  }
+
+  const isFull = (board) => board.every((v) => v !== EMPTY);
+
+  // ---- 평가: 한 칸에 p가 놓였다고 가정했을 때 네 방향의 모양 점수 ----
+  const FIVE = 1e6, OPEN4 = 50000, FOUR = 6000, OPEN3 = 4000;
+  const PATTERNS = [
+    [FIVE, ['xxxxx']],
+    [OPEN4, ['.xxxx.']],
+    [FOUR, ['xxxx.', '.xxxx', 'xxx.x', 'x.xxx', 'xx.xx']],
+    [OPEN3, ['.xxx..', '..xxx.', '.xx.x.', '.x.xx.']],
+    [500, ['xxx..', '..xxx', '.xxx.', 'xx.x.', '.x.xx', 'x.xx.', '.xx.x', 'xx..x', 'x..xx', 'x.x.x']],
+    [300, ['..xx..']],
+    [200, ['.xx...', '...xx.', '.x.x..', '..x.x.', '.x..x.']],
+    [50, ['xx...', '...xx', '.xx..', '..xx.', 'x.x..', '..x.x', '.x.x.', 'x..x.', '.x..x']],
+  ];
+
+  function lineString(board, r, c, dr, dc, p) {
+    let s = '';
+    for (let k = -5; k <= 5; k++) {
+      const rr = r + dr * k, cc = c + dc * k;
+      if (k === 0) s += 'x';
+      else if (!inside(rr, cc)) s += 'o';
+      else { const v = get(board, rr, cc); s += v === p ? 'x' : v === EMPTY ? '.' : 'o'; }
+    }
+    return s;
+  }
+
+  function matchesCenter(s, pat) {
+    for (let i = s.indexOf(pat); i !== -1; i = s.indexOf(pat, i + 1)) {
+      if (i <= 5 && 5 < i + pat.length && pat[5 - i] === 'x') return true;
+    }
+    return false;
+  }
+
+  function dirScore(s) {
+    for (const [score, pats] of PATTERNS) if (pats.some((pt) => matchesCenter(s, pt))) return score;
+    return 5;
+  }
+
+  function evalPoint(board, r, c, p) {
+    let total = 0, fours = 0, threes = 0, five = false;
+    for (const [dr, dc] of DIRS) {
+      const sc = dirScore(lineString(board, r, c, dr, dc, p));
+      total += sc;
+      if (sc === FIVE) five = true;
+      if (sc === OPEN4 || sc === FOUR) fours++;
+      if (sc === OPEN3) threes++;
+    }
+    if (five) return FIVE;
+    if (fours >= 2) total += 44000;           // 쌍사
+    else if (fours >= 1 && threes >= 1) total += 48000; // 사삼
+    else if (threes >= 2) total += 15000;     // 삼삼
+    return total;
+  }
+
+  function candidates(board) {
+    const list = [];
+    let any = false;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (get(board, r, c) !== EMPTY) { any = true; continue; }
+      let near = false;
+      for (let dr = -2; dr <= 2 && !near; dr++) for (let dc = -2; dc <= 2 && !near; dc++) {
+        if ((dr || dc) && inside(r + dr, c + dc) && get(board, r + dr, c + dc) !== EMPTY) near = true;
+      }
+      if (near) list.push([r, c]);
+    }
+    if (!any) return [[7, 7]];
+    if (!list.length) for (let i = 0; i < N * N; i++) if (board[i] === EMPTY) list.push([Math.floor(i / N), i % N]);
+    return list;
+  }
+
+  function scoreMoves(board, me, defenseWeight) {
+    const opp = other(me);
+    return candidates(board).map(([r, c]) => {
+      const att = evalPoint(board, r, c, me);
+      const def = evalPoint(board, r, c, opp);
+      const center = 7 - Math.max(Math.abs(r - 7), Math.abs(c - 7));
+      return { r, c, att, def, score: att + def * defenseWeight + center };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  function bestMove(board, me, level = 'normal', rng = Math.random) {
+    const moves = scoreMoves(board, me, level === 'easy' ? 0.6 : 0.9);
+    // 어떤 난이도든: 바로 이기는 수 > 상대의 다섯을 막는 수
+    const win = moves.find((m) => m.att >= FIVE);
+    if (win) return [win.r, win.c];
+    const block = moves.find((m) => m.def >= FIVE);
+    if (block) return [block.r, block.c];
+
+    if (level === 'easy') {
+      const top = moves.slice(0, 5);
+      const m = top[Math.floor(rng() * top.length)];
+      return [m.r, m.c];
+    }
+    if (level === 'hard') {
+      const opp = other(me);
+      let best = null;
+      for (const m of moves.slice(0, 10)) {
+        const after = place(board, m.r, m.c, me);
+        const reply = scoreMoves(after, opp, 0.9)[0];
+        const value = m.score - (reply ? reply.score * 0.7 : 0);
+        if (!best || value > best.value) best = { ...m, value };
+      }
+      return [best.r, best.c];
+    }
+    // 보통: 최고점과 거의 같은 수 중 무작위
+    const top = moves.filter((m) => m.score >= moves[0].score * 0.98);
+    const m = top[Math.floor(rng() * top.length)];
+    return [m.r, m.c];
+  }
+
+  return { N, EMPTY, BLACK, WHITE, createBoard, place, checkWin, isFull, bestMove, evalPoint, other };
+})();
+globalThis.GomokuCore = GomokuCore;
+
+/* ===================== 화면, 입력 ===================== */
+if (typeof document !== 'undefined') (() => {
+  const { N, EMPTY, BLACK, WHITE, createBoard, place, checkWin, isFull, bestMove, other } = GomokuCore;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('board'), ctx = canvas.getContext('2d');
+  const statusEl = $('status');
+
+  const RECORD_KEY = 'omok-record-v1';
+  let record = { w: 0, l: 0, d: 0 };
+  try { record = { ...record, ...JSON.parse(localStorage.getItem(RECORD_KEY) || '{}') }; } catch (e) { /* 저장 불가 환경 */ }
+
+  let state;      // { board, history, human, ai, turn, over, winLine, result }
+  let preview = null;   // 터치: 먼저 고른 자리
+  let hover = null;     // 마우스: 올려둔 자리
+  let cursor = [7, 7];  // 키보드 커서
+  let thinking = false, aiTimer = null;
+
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+  if (isTouch) document.body.classList.add('touch');
+
+  function newGame() {
+    clearTimeout(aiTimer); thinking = false;
+    // 나=흑, 컴퓨터=백 고정. 흑이 항상 먼저 둔다
+    state = {
+      board: createBoard(), history: [],
+      human: BLACK, ai: WHITE,
+      turn: BLACK, over: false, winLine: null, result: null,
+    };
+    preview = null; hover = null;
+    $('overlay').classList.remove('show');
+    $('hint').textContent = isTouch
+      ? '원하는 자리를 누르면 미리보기가 나옵니다. 한 번 더 누르거나 [여기에 두기]로 확정하세요.'
+      : '가로·세로·대각선으로 5개를 먼저 이으면 승리!';
+    update();
+    if (state.turn === state.ai) scheduleAI();
+  }
+
+  function play(r, c) {
+    const next = place(state.board, r, c, state.turn);
+    if (!next) return false;
+    const p = state.turn;
+    state = { ...state, board: next, history: [...state.history, { r, c, p }], turn: other(p) };
+    const line = checkWin(next, r, c);
+    if (line) finish(p === state.human ? 'win' : 'lose', line);
+    else if (isFull(next)) finish('draw', null);
+    return true;
+  }
+
+  function finish(result, line) {
+    state = { ...state, over: true, result, winLine: line };
+    record = { ...record, [result === 'win' ? 'w' : result === 'lose' ? 'l' : 'd']: record[result === 'win' ? 'w' : result === 'lose' ? 'l' : 'd'] + 1 };
+    try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); } catch (e) { /* 무시 */ }
+    const titles = { win: '승리! 🎉', lose: '패배', draw: '무승부' };
+    const texts = { win: '다섯 개를 먼저 이었습니다.', lose: '컴퓨터가 먼저 다섯 개를 이었습니다.', draw: '판이 가득 찼습니다.' };
+    $('resultTitle').textContent = titles[result];
+    $('resultText').textContent = texts[result];
+    setTimeout(() => { if (state.over) { $('overlay').classList.add('show'); $('againBtn').focus(); } }, 700);
+  }
+
+  function humanMove(r, c) {
+    if (state.over || thinking || state.turn !== state.human) return;
+    if (get(r, c) !== EMPTY) return;
+    preview = null;
+    if (play(r, c) && !state.over) scheduleAI();
+    update();
+  }
+
+  function scheduleAI() {
+    thinking = true; update();
+    aiTimer = setTimeout(() => {
+      const [r, c] = bestMove(state.board, state.ai, $('level').value);
+      thinking = false;
+      play(r, c);
+      update();
+    }, 350);
+  }
+
+  function undo() {
+    if (thinking || !state.history.length) return;
+    // 내 마지막 수까지 되돌린다 (컴퓨터 수 + 내 수)
+    let hist = state.history.slice();
+    let board = state.board.slice();
+    const popOne = () => { const m = hist.pop(); board[m.r * N + m.c] = EMPTY; return m; };
+    if (state.over && hist[hist.length - 1].p === state.human) popOne();
+    else {
+      if (hist[hist.length - 1].p === state.ai) popOne();
+      if (hist.length && hist[hist.length - 1].p === state.human) popOne();
+    }
+    state = { ...state, board, history: hist, turn: state.human, over: false, winLine: null, result: null };
+    preview = null;
+    $('overlay').classList.remove('show');
+    update();
+    if (state.turn === state.ai) scheduleAI();
+  }
+
+  const get = (r, c) => state.board[r * N + c];
+
+  // ---------- 그리기 ----------
+  let cssSize = 0;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    cssSize = rect.width;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    if (!cssSize) return;
+    const cell = cssSize / N, half = cell / 2;
+    const pos = (i) => half + i * cell;
+    ctx.clearRect(0, 0, cssSize, cssSize);
+
+    ctx.strokeStyle = 'rgba(40,25,10,.85)';
+    ctx.lineWidth = Math.max(1, cell / 30);
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      ctx.moveTo(pos(0), pos(i)); ctx.lineTo(pos(N - 1), pos(i));
+      ctx.moveTo(pos(i), pos(0)); ctx.lineTo(pos(i), pos(N - 1));
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(40,25,10,.9)';
+    for (const r of [3, 7, 11]) for (const c of [3, 7, 11]) {
+      ctx.beginPath(); ctx.arc(pos(c), pos(r), Math.max(2, cell * 0.1), 0, Math.PI * 2); ctx.fill();
+    }
+
+    const stoneR = cell * 0.44;
+    const drawStone = (r, c, p, alpha = 1) => {
+      const x = pos(c), y = pos(r);
+      ctx.save(); ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(x - stoneR * 0.35, y - stoneR * 0.35, stoneR * 0.1, x, y, stoneR);
+      if (p === BLACK) { g.addColorStop(0, '#666'); g.addColorStop(1, '#0b0b0b'); }
+      else { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfcac0'); }
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = cell * 0.12; ctx.shadowOffsetY = cell * 0.05;
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, stoneR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    };
+
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (get(r, c) !== EMPTY) drawStone(r, c, get(r, c));
+
+    const last = state.history[state.history.length - 1];
+    if (last) {
+      ctx.fillStyle = '#e0573b';
+      ctx.beginPath(); ctx.arc(pos(last.c), pos(last.r), cell * 0.12, 0, Math.PI * 2); ctx.fill();
+    }
+    if (state.winLine) {
+      const [a, b] = [state.winLine[0], state.winLine[state.winLine.length - 1]];
+      ctx.strokeStyle = 'rgba(224,87,59,.9)'; ctx.lineWidth = cell * 0.14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(pos(a[1]), pos(a[0])); ctx.lineTo(pos(b[1]), pos(b[0])); ctx.stroke();
+    }
+
+    const canPlay = !state.over && !thinking && state.turn === state.human;
+    const ghost = preview || hover;
+    if (canPlay && ghost && get(ghost[0], ghost[1]) === EMPTY) {
+      drawStone(ghost[0], ghost[1], state.human, preview ? 0.75 : 0.45);
+      if (preview) {
+        ctx.strokeStyle = '#ffd37a'; ctx.lineWidth = Math.max(2, cell * 0.08);
+        ctx.beginPath(); ctx.arc(pos(ghost[1]), pos(ghost[0]), stoneR + cell * 0.04, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    if (document.activeElement === canvas && canPlay && !isTouch) {
+      ctx.strokeStyle = '#ffd37a'; ctx.lineWidth = 2;
+      ctx.strokeRect(pos(cursor[1]) - half + 2, pos(cursor[0]) - half + 2, cell - 4, cell - 4);
+    }
+  }
+
+  function update() {
+    const s = state;
+    statusEl.className = 'status' + (s.result === 'win' ? ' win' : s.result === 'lose' ? ' lose' : '');
+    const color = (p) => (p === BLACK ? '흑' : '백');
+    if (s.over) statusEl.textContent = s.result === 'win' ? '승리했습니다! 🎉' : s.result === 'lose' ? '컴퓨터가 이겼습니다' : '무승부입니다';
+    else if (thinking) statusEl.textContent = '컴퓨터가 생각하는 중…';
+    else statusEl.textContent = `당신의 차례입니다 (${color(s.human)})`;
+    $('undoBtn').disabled = thinking || !s.history.some((m) => m.p === s.human);
+    $('confirmBtn').disabled = !preview || s.over || thinking;
+    $('wins').textContent = record.w; $('losses').textContent = record.l; $('draws').textContent = record.d;
+    canvas.setAttribute('aria-busy', String(thinking));
+    draw();
+  }
+
+  // ---------- 입력: 손가락이 닿은 칸의 가장 가까운 교차점 ----------
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cell = rect.width / N;
+    const c = Math.floor((e.clientX - rect.left) / cell);
+    const r = Math.floor((e.clientY - rect.top) / cell);
+    return inside(r, c) ? [r, c] : null;
+  }
+  const inside = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+
+  let downAt = null;
+  canvas.addEventListener('pointerdown', (e) => { downAt = cellFromEvent(e); });
+  canvas.addEventListener('pointerup', (e) => {
+    const at = cellFromEvent(e);
+    if (!at || !downAt) return;
+    downAt = null;
+    if (state.over || thinking || state.turn !== state.human || get(at[0], at[1]) !== EMPTY) return;
+    if (e.pointerType === 'mouse') { humanMove(at[0], at[1]); return; }
+    // 터치/펜: 첫 탭은 미리보기, 같은 자리를 다시 탭하면 확정
+    if (preview && preview[0] === at[0] && preview[1] === at[1]) humanMove(at[0], at[1]);
+    else { preview = at; update(); }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const at = cellFromEvent(e);
+    if (String(at) !== String(hover)) { hover = at; draw(); }
+  });
+  canvas.addEventListener('pointerleave', () => { hover = null; draw(); });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('keydown', (e) => {
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      cursor = [Math.min(N - 1, Math.max(0, cursor[0] + moves[e.key][0])), Math.min(N - 1, Math.max(0, cursor[1] + moves[e.key][1]))];
+      draw();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); humanMove(cursor[0], cursor[1]);
+    }
+  });
+  canvas.addEventListener('focus', draw);
+  canvas.addEventListener('blur', draw);
+
+  $('confirmBtn').addEventListener('click', () => { if (preview) humanMove(preview[0], preview[1]); });
+  $('newBtn').addEventListener('click', newGame);
+  $('undoBtn').addEventListener('click', undo);
+  $('againBtn').addEventListener('click', newGame);
+  $('viewBtn').addEventListener('click', () => $('overlay').classList.remove('show'));
+  // ---------- 전적 초기화 ----------
+  $('resetRecordBtn').addEventListener('click', () => {
+    if (!confirm('승·패·무 전적을 모두 0으로 되돌릴까요?')) return;
+    record = { w: 0, l: 0, d: 0 };
+    try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); } catch (e) { /* 무시 */ }
+    update();
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('overlay').classList.remove('show'); });
+
+  // ---------- 애드센스 광고 자리 ----------
+  // 게시자 ID는 <head>의 google-adsense-account 메타 태그에서 읽는다. 둘 다 채워진 자리만 켠다.
+  const ADSENSE_SLOTS = { guideTop: '', guideMid: '' }; // 광고 단위 ID(숫자)를 넣으세요
+  (function setupAds() {
+    const meta = document.querySelector('meta[name="google-adsense-account"]');
+    const client = meta ? meta.content.trim() : '';
+    if (!/^ca-pub-\d{10,}$/.test(client) || /^ca-pub-0+$/.test(client) || !/^https?:$/.test(location.protocol)) return;
+    for (const box of document.querySelectorAll('.ad[data-ad]')) {
+      const slot = String(ADSENSE_SLOTS[box.dataset.ad] || '').trim();
+      if (!/^\d+$/.test(slot)) continue;
+      const ins = box.querySelector('ins.adsbygoogle');
+      ins.setAttribute('data-ad-client', client);
+      ins.setAttribute('data-ad-slot', slot);
+      box.hidden = false;
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { box.hidden = true; }
+    }
+  })();
+
+  new ResizeObserver(resize).observe(canvas);
+  window.__omok = { get state() { return state; }, humanMove, newGame }; // 점검용
+  newGame();
+})();
+</script>
+</body>
+</html>
