@@ -1,6 +1,6 @@
 ---
 name: content-voice-model
-description: "[콘텐츠] 광포 보이스의 내 목소리 모델 만들기 (GPU 없는 CPU 전용 PC 기준). CPU에서 도는 오픈소스 TTS 엔진(MOSS-TTS-Nano 기본, qwentts.cpp, GPT-SoVITS)을 고르고 설치하고, 참조 음성 몇 초로 제로샷 복제 voice.json을 만들고, 내 PC의 생성 속도(RTF)를 재고, 여러 목소리를 블라인드로 비교해 고른다. GPU가 생기면 Qwen3-TTS·VoxCPM2와 파인튜닝도 쓸 수 있다. 유료 API 없이 무제한으로 쓰는 개인 TTS, 보이스 클론, 목소리 복제, CPU TTS, 엔진 선택·라이선스(상업 사용) 확인, 첫 실행 점검, voice.json이 필요하면 반드시 이 스킬을 쓴다. 사이트 코드는 건드리지 않는다."
+description: "[콘텐츠] 광포 보이스의 내 목소리 모델(voice.json) 만들기. GPU 없는 CPU 전용 PC 기준: MOSS-TTS-Nano(기본)·qwentts.cpp·GPT-SoVITS 중 고르고 설치하고, 참조 음성 몇 초로 제로샷 복제하고, 내 PC의 생성 속도(RTF)를 재고, 여러 목소리를 블라인드로 비교해 고른다. 상업 사용이 가능한 라이선스만 추천하고, GPU가 생기면 Qwen3-TTS·VoxCPM2와 파인튜닝도 안내한다. '내 목소리 복제', '보이스 클론', '목소리 모델 만들어줘', 'TTS 엔진 뭐 쓰지', '엔진 설치가 안 돼', 'voice clone', 'which TTS model' 같은 요청이면 사용자가 스킬 이름을 말하지 않아도 바로 이 스킬을 쓴다. 사이트 코드는 건드리지 않는다."
 ---
 
 # 광포 보이스 · 목소리 모델 (콘텐츠용)
