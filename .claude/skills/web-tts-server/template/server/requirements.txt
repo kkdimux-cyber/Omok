@@ -1,0 +1,7 @@
+# 광포 보이스 서버 (엔진을 설치한 같은 가상환경에 설치)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy>=1.24
+soundfile>=0.12
+faster-whisper>=1.1   # 받아쓰기 검사 (선택, 권장)

@@ -1,0 +1,13 @@
+# 목소리·녹음·생성물·토큰은 절대 커밋하지 않는다 (개인 생체 정보 + 비밀값)
+data/
+voices/
+dataset/
+recordings/
+work/
+*.wav
+*.mp3
+*.m4a
+*.webm
+.venv*/
+__pycache__/
+.token

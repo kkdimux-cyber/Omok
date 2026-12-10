@@ -20,8 +20,15 @@
 
 - 콘텐츠용
   - `content-blender`: Blender로 3D 모델·렌더·GLB 만들기
+  - `content-voice-dataset`: 광포 보이스 — 내 목소리 녹음 안내·녹음 대본, 녹음 정리(자르기·받아쓰기·교정) → 학습/복제용 데이터셋
+  - `content-voice-model`: 광포 보이스 — TTS 엔진 선택·설치, 제로샷 복제·파인튜닝, 블라인드 비교 → voice.json
+  - `content-tts-longform`: 광포 보이스 — 길이 제한 없는 대본 → 음성(MP3·WAV)·자막(SRT·VTT)·챕터
 - 웹 제작용
-  - (아직 없음)
+  - `web-tts-server`: 광포 보이스 — 나만 쓰는 TTS API 서버(작업 큐·진행률·재생성·토큰 로그인)
+  - `web-voice-studio`: 광포 보이스 — 스튜디오 화면(대본 편집·생성·조각 수정·기록·발음 사전·녹음)
+
+광포 보이스 순서: `content-voice-dataset` → `content-voice-model` → `content-tts-longform` → `web-tts-server` → `web-voice-studio`.
+광포 보이스 서버·화면·목소리 데이터는 이 저장소(공개 사이트)에 넣지 않고, 사용자 PC의 별도 폴더나 비공개 저장소에 만든다.
 
 ## 2. 운영 배포는 사용자가 "배포해"라고 명령할 때만 한다
 

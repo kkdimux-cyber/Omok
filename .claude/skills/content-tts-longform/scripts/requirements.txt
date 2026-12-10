@@ -1,0 +1,10 @@
+# 공통 (CPU에서도 동작: 조각 나누기·이어붙이기·자막·가짜 엔진)
+numpy>=1.24
+soundfile>=0.12
+# 받아쓰기 검사 (선택, 강력 권장)
+faster-whisper>=1.1
+# 엔진은 하나만 골라서 그 엔진의 공식 설치 방법을 따른다 (content-voice-model 스킬 참고)
+#   qwen3     : pip install -U qwen-tts            (+ 선택: flash-attn)
+#   voxcpm    : pip install voxcpm
+#   gptsovits : GPT-SoVITS 저장소를 따로 설치하고 api_v2.py 를 띄운다
+# ffmpeg 은 시스템에 설치 (음량 보정·MP3)
