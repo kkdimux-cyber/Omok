@@ -1,9 +1,11 @@
 ---
-name: blender
-description: Blender(헤드리스)로 3D 모델링·렌더링·에셋 내보내기를 할 때 사용. 오목판/바둑돌 3D 모델, 썸네일·OG 이미지·아이콘 렌더, GLB/glTF/OBJ/FBX/STL export, .blend 파일 열기·변환, bpy 스크립트 실행이 필요하면 이 스킬을 쓴다. Use for any Blender, bpy, 3D model, 3D render, glTF/GLB asset work. Blender가 없으면 자동 설치한다.
+name: content-blender
+description: "[콘텐츠] Blender(헤드리스)로 3D 모델링·렌더링·에셋 내보내기를 할 때 사용. 오목판/바둑돌 3D 모델, 썸네일·OG 이미지·아이콘 렌더, GLB/glTF/OBJ/FBX/STL export, .blend 파일 열기·변환, bpy 스크립트 실행이 필요하면 이 스킬을 쓴다. Use for any Blender, bpy, 3D model, 3D render, glTF/GLB asset work. Blender가 없으면 자동 설치한다."
 ---
 
-# Blender (headless)
+# Blender (headless) · 콘텐츠용 스킬
+
+**분류: 콘텐츠용.** 이 스킬은 3D 모델·렌더 같은 결과물 파일만 만든다. 사이트 코드(index.html 등)를 고치거나 커밋·푸시·배포하지 않는다. 결과물을 사이트에 넣는 일은 웹 제작(`web-`) 단계에서 한다.
 
 이 세션은 GUI가 없는 클라우드 컨테이너라 Blender를 **bpy 파이썬 스크립트 + 백그라운드 모드**로 돌린다.
 항상 이 스킬 폴더(스킬을 불러올 때 표시되는 "Base directory")에 있는 `blender.sh`를 거쳐 실행한다.
@@ -24,7 +26,7 @@ bash "$S" -P /path/to/scene.py -- OUT_DIR  # 스크립트 실행, -- 뒤는 스�
 1. 장면을 만드는 bpy 스크립트를 스크래치패드에 작성한다(저장소에 넣을 필요가 있을 때만 저장소에).
 2. `bash "$S" -P script.py -- <출력 폴더>`로 실행한다.
 3. 렌더한 PNG는 Read 도구로 직접 열어 눈으로 확인한 뒤 결과를 말한다.
-4. 웹(index.html)에 쓸 결과물은 GLB(three.js/model-viewer용)나 PNG/WebP로 내보내고, 용량을 확인한다(단일 HTML 사이트라 가볍게 유지).
+4. 웹에서 쓸 결과물이면 GLB(three.js/model-viewer용)나 PNG/WebP로 내보내고 용량을 알려 준다(단일 HTML 사이트라 가볍게 유지). 결과물 파일을 넘기는 데서 끝내고, 사이트에 넣는 일은 하지 않는다.
 
 ## 이 환경에서 확인된 주의점
 
