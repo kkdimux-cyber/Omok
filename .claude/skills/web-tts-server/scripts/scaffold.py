@@ -21,23 +21,42 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+def find_skill_path(skill: str, rel: str) -> Path:
+    """다른 광포 보이스 스킬의 파일을 찾는다. 스킬이 저장소(.claude/skills), 전역(~/.claude/skills),
+    계정 동기화 폴더(~/.claude/skills/synced/<id>/) 어디에 있든 찾도록 여러 곳을 본다.
+    환경 변수 GWANGPO_SKILLS 에 스킬들이 든 폴더를 주면 그곳을 먼저 본다."""
+    import os
+    roots = []
+    if os.environ.get("GWANGPO_SKILLS"):
+        roots.append(Path(os.environ["GWANGPO_SKILLS"]))
+    roots.append(Path(__file__).resolve().parents[2])           # 같은 폴더에 나란히 설치된 경우
+    home = Path.home() / ".claude" / "skills"
+    roots += [home, *sorted(home.glob("*")), *sorted(home.glob("*/*"))]
+    roots += [d / ".claude" / "skills" for d in (Path.cwd(), *Path.cwd().parents)]
+    for r in roots:
+        p = r / skill / rel
+        if p.exists():
+            return p
+    sys.exit(f"{skill} 스킬을 찾을 수 없습니다({rel}). 광포 보이스 스킬 5개를 같은 곳에 설치하거나 GWANGPO_SKILLS 를 지정하세요.")
+
+
 SKILL = Path(__file__).resolve().parents[1]
-SKILLS = SKILL.parent
 TEMPLATE = SKILL / "template"
-ENGINE = SKILLS / "content-tts-longform" / "scripts" / "gwangpo_tts"
-LEXICON = SKILLS / "content-tts-longform" / "scripts" / "examples" / "lexicon.tsv"
-REC_SCRIPT = SKILLS / "content-voice-dataset" / "references" / "recording-script-ko.md"
+ENGINE = find_skill_path("content-tts-longform", "scripts/gwangpo_tts")
+LEXICON = find_skill_path("content-tts-longform", "scripts/examples/lexicon.tsv")
+REC_SCRIPT = find_skill_path("content-voice-dataset", "references/recording-script-ko.md")
 
 README = """# 광포 보이스
 
 나만 쓰는 TTS. 내 목소리 모델로 길이 제한 없는 대본을 음성·자막으로 만든다.
 
 ## 실행
-1. 엔진을 설치한 가상환경을 켠다 (content-voice-model 스킬 참고).
+1. 엔진을 설치한 가상환경을 켠다 (CPU 기본: MOSS-TTS-Nano, content-voice-model 스킬 참고).
 2. `pip install -r server/requirements.txt`
 3. 목소리 폴더를 `data/voices/<id>/voice.json` 에 두거나, 다른 곳이면 `GWANGPO_VOICES=<그 폴더>`.
 4. `./run.sh` (Windows: `./run.ps1`) → http://127.0.0.1:7788 → 토큰은 `data/.token`.
-GPU 없이 화면만 시험: `GWANGPO_ENGINE=dummy ./run.sh`
+엔진 없이 화면만 시험: `GWANGPO_ENGINE=dummy ./run.sh`
+CPU 스레드 조절: `GWANGPO_THREADS=4 ./run.sh` (PC로 다른 일을 같이 할 때)
 
 ## 폴더
 - `server/` API 서버(FastAPI). `server/gwangpo_tts/` 는 content-tts-longform 스킬의 사본이다. 직접 고치지 말고 스킬을 고친 뒤 `scaffold.py --update`.

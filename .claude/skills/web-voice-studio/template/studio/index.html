@@ -336,8 +336,8 @@ async function loadHealth() {
   try {
     const h = await api("/api/health");
     const dot = $("#dot"); dot.className = "dot " + (h.current ? "busy" : "on");
-    $("#statusText").textContent = h.engine_override ? `시험 모드(${h.engine_override})` : (h.gpu || "CPU");
-    $("#healthBox").innerHTML = `GPU: <b>${esc(h.gpu || "없음(CPU)")}</b><br>대기 중인 작업: <b>${h.queue}</b>${h.current ? `<br>지금 만드는 작업: <b>${esc(h.current)}</b>` : ""}${h.engine_override ? `<br>엔진 강제: <b>${esc(h.engine_override)}</b> (실제 목소리 아님)` : ""}<br>인증: <b>${h.auth ? "토큰 사용" : "끔(내 PC에서만)"}</b>`;
+    $("#statusText").textContent = h.engine_override ? `시험 모드(${h.engine_override})` : (h.gpu || `CPU ${h.cpu_threads || ""}스레드`);
+    $("#healthBox").innerHTML = `장치: <b>${esc(h.gpu || `CPU (${h.cpu_threads}스레드)`)}</b><br>대기 중인 작업: <b>${h.queue}</b>${h.current ? `<br>지금 만드는 작업: <b>${esc(h.current)}</b>` : ""}${h.engine_override ? `<br>엔진 강제: <b>${esc(h.engine_override)}</b> (실제 목소리 아님)` : ""}<br>인증: <b>${h.auth ? "토큰 사용" : "끔(내 PC에서만)"}</b>`;
   } catch { $("#dot").className = "dot"; $("#statusText").textContent = "서버 연결 안 됨"; }
 }
 

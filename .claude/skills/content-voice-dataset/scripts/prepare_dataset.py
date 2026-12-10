@@ -203,13 +203,17 @@ def snap(text: str, sentences: list[str], max_err: float = 0.35) -> tuple[str, b
 
 class ASR:
     def __init__(self, size: str, lang: str):
+        import os
         from faster_whisper import WhisperModel
         try:
             import torch
             cuda = torch.cuda.is_available()
         except ImportError:
             cuda = False
-        self.m = WhisperModel(size, device="cuda" if cuda else "cpu", compute_type="float16" if cuda else "int8")
+        if size == "auto":  # CPU 에서 large-v3 는 너무 느리다. medium int8 + --script 교정이면 충분하다
+            size = "large-v3" if cuda else "medium"
+        kw = {} if cuda else {"cpu_threads": os.cpu_count() or 4}
+        self.m = WhisperModel(size, device="cuda" if cuda else "cpu", compute_type="float16" if cuda else "int8", **kw)
         self.lang = lang
 
     def __call__(self, path: Path) -> tuple[str, float]:
@@ -378,7 +382,8 @@ def main(argv=None) -> int:
     ap.add_argument("--speaker", default="gwangpo")
     ap.add_argument("--lang", default="ko")
     ap.add_argument("--script", help="녹음할 때 읽은 대본(받아쓰기를 이 문장들로 바로잡는다)")
-    ap.add_argument("--asr", default="large-v3", help="faster-whisper 모델 이름, 또는 none")
+    ap.add_argument("--asr", default="auto",
+                    help="faster-whisper 모델 이름, none, 또는 auto(GPU면 large-v3, CPU면 medium)")
     ap.add_argument("--min-conf", dest="min_conf", type=float, default=0.55)
     ap.add_argument("--min", type=float, default=2.0, help="조각 최소 초")
     ap.add_argument("--max", type=float, default=12.0, help="조각 최대 초")

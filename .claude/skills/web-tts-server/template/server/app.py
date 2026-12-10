@@ -4,7 +4,7 @@
        (run.sh / run.ps1 이 토큰을 만들어 주고 실행한다)
 
 설계
-- GPU 는 하나라서 작업은 큐 하나로 차례대로 돌린다. 모델은 한 번 불러 두고 계속 쓴다(gwangpo_tts.Runner).
+- 사용자 PC 는 CPU 전용이라 작업은 큐 하나로 차례대로 돌린다(동시에 돌리면 둘 다 느려진다). 모델은 한 번 불러 두고 계속 쓴다(gwangpo_tts.Runner).
 - 작업 상태는 작업 폴더의 job.json 에 있다. 서버가 꺼졌다 켜지면 끝나지 않은 작업을 다시 큐에 넣고,
   이미 만든 조각은 캐시에서 가져오므로 이어서 만든다.
 - 진행률은 SSE(/api/jobs/{id}/events)로 화면에 바로 보낸다.
@@ -110,7 +110,7 @@ def logout():
     return r
 
 
-# ---------------------------------------------------------------- 작업 큐 (GPU 하나 = 일꾼 하나)
+# ---------------------------------------------------------------- 작업 큐 (일꾼 하나)
 
 class Worker:
     def __init__(self):
@@ -208,7 +208,8 @@ def health():
         gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
     except Exception:
         pass
-    return {"ok": True, "engine_override": ENGINE_OVERRIDE, "gpu": gpu, "queue": worker.q.qsize(),
+    from gwangpo_tts.engines import cpu_threads
+    return {"ok": True, "engine_override": ENGINE_OVERRIDE, "gpu": gpu, "cpu_threads": cpu_threads(), "queue": worker.q.qsize(),
             "current": worker.current, "auth": bool(TOKEN)}
 
 

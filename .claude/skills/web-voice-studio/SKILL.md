@@ -26,7 +26,7 @@ description: "[웹] 광포 보이스 스튜디오 화면 만들기·고치기. �
 | 기록 | 작업 목록, 열기·삭제 | `/api/jobs` |
 | 발음 사전 | 단어 → 읽는 법 표 편집, 변환 시험 | `/api/lexicon`, `/api/normalize` |
 | 녹음 | 녹음 대본을 한 문장씩, 녹음·정지(Space)·저장 후 다음(Enter)·다시(R), 음량 막대와 "너무 큼" 경고, 마이크 선택, 세션 이름, 위치 기억 | `/api/recording-script`, `/api/recordings` |
-| 설정 | GPU·큐·인증 상태, 로그아웃, 편집 중 대본 지우기 | `/api/health`, `/api/logout` |
+| 설정 | 장치(CPU 스레드·GPU)·큐·인증 상태, 로그아웃, 편집 중 대본 지우기 | `/api/health`, `/api/logout` |
 
 녹음은 브라우저의 잡음 제거·에코 제거·자동 음량을 **끄고** 받는다(`echoCancellation/noiseSuppression/autoGainControl: false`).
 이 처리가 켜져 있으면 목소리가 뭉개져 모델이 그 뭉개진 소리를 배운다. 문장마다 파일 + 같은 이름 `.txt` 로 저장되어

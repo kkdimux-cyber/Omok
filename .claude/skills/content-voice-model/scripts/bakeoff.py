@@ -20,8 +20,28 @@ from pathlib import Path
 
 import soundfile as sf
 
-TTS_SCRIPTS = Path(__file__).resolve().parents[2] / "content-tts-longform" / "scripts"
-sys.path.insert(0, str(TTS_SCRIPTS))
+
+
+def find_skill_path(skill: str, rel: str) -> Path:
+    """다른 광포 보이스 스킬의 파일을 찾는다. 스킬이 저장소(.claude/skills), 전역(~/.claude/skills),
+    계정 동기화 폴더(~/.claude/skills/synced/<id>/) 어디에 있든 찾도록 여러 곳을 본다.
+    환경 변수 GWANGPO_SKILLS 에 스킬들이 든 폴더를 주면 그곳을 먼저 본다."""
+    import os
+    roots = []
+    if os.environ.get("GWANGPO_SKILLS"):
+        roots.append(Path(os.environ["GWANGPO_SKILLS"]))
+    roots.append(Path(__file__).resolve().parents[2])           # 같은 폴더에 나란히 설치된 경우
+    home = Path.home() / ".claude" / "skills"
+    roots += [home, *sorted(home.glob("*")), *sorted(home.glob("*/*"))]
+    roots += [d / ".claude" / "skills" for d in (Path.cwd(), *Path.cwd().parents)]
+    for r in roots:
+        p = r / skill / rel
+        if p.exists():
+            return p
+    sys.exit(f"{skill} 스킬을 찾을 수 없습니다({rel}). 광포 보이스 스킬 5개를 같은 곳에 설치하거나 GWANGPO_SKILLS 를 지정하세요.")
+
+
+sys.path.insert(0, str(find_skill_path("content-tts-longform", "scripts")))
 
 from gwangpo_tts.assemble import trim_silence  # noqa: E402
 from gwangpo_tts.engines import load_voice, make_engine  # noqa: E402

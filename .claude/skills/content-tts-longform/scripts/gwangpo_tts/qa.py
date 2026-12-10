@@ -64,12 +64,16 @@ class Verifier:
         device = device or ("cuda" if cuda else "cpu")
         size = model_size or ("large-v3-turbo" if device == "cuda" else "small")
         compute = "float16" if device == "cuda" else "int8"
+        kw = {}
+        if device == "cpu":  # CPU 에서는 코어를 다 쓴다 (TTS 와 번갈아 돌므로 겹치지 않는다)
+            from .engines import cpu_threads
+            kw["cpu_threads"] = cpu_threads()
         try:
-            self.model = WhisperModel(size, device=device, compute_type=compute)
+            self.model = WhisperModel(size, device=device, compute_type=compute, **kw)
         except Exception:
             if size != "large-v3-turbo":
                 raise
-            self.model = WhisperModel("large-v3", device=device, compute_type=compute)
+            self.model = WhisperModel("large-v3", device=device, compute_type=compute, **kw)
         self.language = language
 
     @classmethod

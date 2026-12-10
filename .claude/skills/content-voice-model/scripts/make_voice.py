@@ -20,10 +20,34 @@ from pathlib import Path
 
 import soundfile as sf
 
-TTS_SCRIPTS = Path(__file__).resolve().parents[2] / "content-tts-longform" / "scripts"
-sys.path.insert(0, str(TTS_SCRIPTS))
+
+
+def find_skill_path(skill: str, rel: str) -> Path:
+    """다른 광포 보이스 스킬의 파일을 찾는다. 스킬이 저장소(.claude/skills), 전역(~/.claude/skills),
+    계정 동기화 폴더(~/.claude/skills/synced/<id>/) 어디에 있든 찾도록 여러 곳을 본다.
+    환경 변수 GWANGPO_SKILLS 에 스킬들이 든 폴더를 주면 그곳을 먼저 본다."""
+    import os
+    roots = []
+    if os.environ.get("GWANGPO_SKILLS"):
+        roots.append(Path(os.environ["GWANGPO_SKILLS"]))
+    roots.append(Path(__file__).resolve().parents[2])           # 같은 폴더에 나란히 설치된 경우
+    home = Path.home() / ".claude" / "skills"
+    roots += [home, *sorted(home.glob("*")), *sorted(home.glob("*/*"))]
+    roots += [d / ".claude" / "skills" for d in (Path.cwd(), *Path.cwd().parents)]
+    for r in roots:
+        p = r / skill / rel
+        if p.exists():
+            return p
+    sys.exit(f"{skill} 스킬을 찾을 수 없습니다({rel}). 광포 보이스 스킬 5개를 같은 곳에 설치하거나 GWANGPO_SKILLS 를 지정하세요.")
+
+
+sys.path.insert(0, str(find_skill_path("content-tts-longform", "scripts")))
 
 PRESETS = {
+    "mossnano": {"params": {}, "license": "Apache-2.0 (MOSS-TTS-Nano 저장소)",
+                 "notes": "CPU 기본 엔진. repo_dir 를 --set repo_dir=<MOSS-TTS-Nano 폴더> 또는 MOSS_TTS_NANO_DIR 로 알려 준다"},
+    "qwen3cpp": {"api_url": "http://127.0.0.1:8080", "language": "Korean", "license": "MIT (qwentts.cpp) + Apache-2.0 (Qwen3-TTS 가중치)",
+                 "notes": "qwen-codec 으로 만든 ref.spk / ref.rvq 를 --set spk=... --set rvq=... 로 넣고 tts-server 를 먼저 띄운다"},
     "qwen3": {"model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "mode": "clone", "language": "Korean",
               "license": "Apache-2.0 (Qwen3-TTS 코드·가중치)"},
     "voxcpm": {"model": "openbmb/VoxCPM2", "params": {"cfg_value": 2.0, "inference_timesteps": 10},
@@ -57,7 +81,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="voice.json 만들기")
     ap.add_argument("--id", required=True, help="목소리 이름(폴더 이름). 예: gwangpo, gwangpo-calm")
     ap.add_argument("--name", help="화면에 보일 이름")
-    ap.add_argument("--engine", required=True, choices=list(PRESETS))
+    ap.add_argument("--engine", default="mossnano", choices=list(PRESETS),
+                    help="CPU 전용 PC면 mossnano(기본) 또는 qwen3cpp. GPU가 있으면 qwen3·voxcpm")
     ap.add_argument("--voices", default="voices", help="목소리 폴더 루트")
     ap.add_argument("--dataset", help="content-voice-dataset 결과 폴더(ref.wav/ref.txt 를 가져온다)")
     ap.add_argument("--ref", help="참조 음성 파일(데이터셋 대신)")
@@ -95,11 +120,11 @@ def main(argv=None) -> int:
             shutil.copy(src, dst)
         voice["ref_audio"] = dst.name
         warnings += check_ref(dst)
-    elif a.engine in ("qwen3", "gptsovits") and voice.get("mode", "clone") == "clone":
+    elif a.engine in ("mossnano", "qwen3", "gptsovits") and voice.get("mode", "clone") == "clone":
         sys.exit("이 엔진의 복제 모드에는 참조 음성(--dataset 또는 --ref)이 필요합니다.")
     if ref_text:
         voice["ref_text"] = ref_text
-    elif ref:
+    elif ref and a.engine not in ("mossnano", "dummy"):
         warnings.append("참조 음성의 문장(--ref-text)이 없다. 문장을 주면 훨씬 닮게 복제된다.")
     if a.model:
         voice["model"] = a.model
@@ -139,7 +164,7 @@ def main(argv=None) -> int:
             total_time += dt
             print(f"  test{i}.wav  {len(audio) / sr:5.2f}s 음성 / {dt:5.2f}s 걸림")
         rtf = total_time / max(total_audio, 1e-6)
-        print(f"RTF {rtf:.2f} (1보다 작으면 실시간보다 빠름). 1시간 대본 ≈ {rtf * 60:.0f}분")
+        print(f"RTF {rtf:.2f} (1보다 작으면 실시간보다 빠름). 10분 대본 ≈ {rtf * 10:.0f}분, 1시간 대본 ≈ {rtf * 60:.0f}분")
         if torch is not None and torch.cuda.is_available():
             print(f"GPU 최대 메모리 {torch.cuda.max_memory_allocated() / 2**30:.1f} GB")
         print(f"들어 보기: {sdir}")

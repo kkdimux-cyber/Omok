@@ -1,6 +1,6 @@
 ---
 name: content-tts-longform
-description: "[콘텐츠] 광포 보이스 대본 → 음성 생성기. 길이 제한 없는 대본(한 줄 ~ 몇 시간짜리)을 내 목소리 모델로 끝까지 읽어 MP3·WAV·자막(SRT/VTT)·유튜브 챕터로 만든다. 대본을 조각으로 나눠 만들고, 받아쓰기로 말 반복·누락을 잡아 다시 만들고, 이어 붙여 음량을 맞춘다. 한국어 숫자·날짜·단위 읽기(3개→세 개, 6월→유월)와 발음 사전을 처리한다. 내레이션·나레이션·더빙·오디오북·쇼츠 음성·TTS 생성, 대본 읽기, 음성 파일 만들기, 특정 문장만 다시 녹음, 끊긴 생성 이어 하기, 자막 타이밍이 필요하면 반드시 이 스킬을 쓴다. 사이트 코드는 건드리지 않는다."
+description: "[콘텐츠] 광포 보이스 대본 → 음성 생성기 (GPU 없는 CPU 전용 PC에서 동작). 길이 제한 없는 대본(한 줄 ~ 몇 시간짜리)을 내 목소리 모델로 끝까지 읽어 MP3·WAV·자막(SRT/VTT)·유튜브 챕터로 만든다. CPU라 느려도 조각마다 저장해 끊기면 이어서 한다. 대본을 조각으로 나눠 만들고, 받아쓰기로 말 반복·누락을 잡아 다시 만들고, 이어 붙여 음량을 맞춘다. 한국어 숫자·날짜·단위 읽기(3개→세 개, 6월→유월)와 발음 사전을 처리한다. 내레이션·나레이션·더빙·오디오북·쇼츠 음성·TTS 생성, 대본 읽기, 음성 파일 만들기, 특정 문장만 다시 녹음, 끊긴 생성 이어 하기, 자막 타이밍이 필요하면 반드시 이 스킬을 쓴다. 사이트 코드는 건드리지 않는다."
 ---
 
 # 광포 보이스 · 대본 → 음성 (콘텐츠용)
@@ -22,7 +22,7 @@ description: "[콘텐츠] 광포 보이스 대본 → 음성 생성기. 길이 �
 |---|---|---|
 | 정규화 | 숫자·날짜·단위·기호를 읽는 그대로 한글로, 발음 사전 적용 | `gwangpo_tts/textnorm_ko.py` |
 | 조각 나누기 | 문단·장면 경계 유지, 짧은 문장은 묶고 긴 문장은 쉼표·접속어에서 자름 | `gwangpo_tts/chunker.py` |
-| 생성 | 엔진 어댑터(qwen3 / voxcpm / gptsovits / dummy), 고정 시드 | `gwangpo_tts/engines.py` |
+| 생성 | 엔진 어댑터(CPU: mossnano / qwen3cpp / gptsovits, GPU: qwen3 / voxcpm, 시험: dummy), 고정 시드 | `gwangpo_tts/engines.py` |
 | 검사·재시도 | 길이 이상·받아쓰기 불일치면 시드 바꿔 재생성, 가장 나은 것 채택 | `gwangpo_tts/qa.py` |
 | 캐시 | 문장+목소리+시드가 같으면 다시 만들지 않음 → 한 줄 고치면 그 줄만 새로 | `gwangpo_tts/pipeline.py` |
 | 잇기 | 무음 정리, 조각별 음량 맞춤, 쉼 삽입, ffmpeg loudnorm, 자막·챕터 | `gwangpo_tts/assemble.py` |
@@ -30,6 +30,7 @@ description: "[콘텐츠] 광포 보이스 대본 → 음성 생성기. 길이 �
 ## 준비
 
 스킬 폴더(이 파일이 있는 곳)를 `$SKILL` 이라고 하자. 엔진을 설치한 가상환경에서 실행한다.
+**사용자 PC는 GPU가 없는 CPU 전용이다.** 엔진은 `content-voice-model` 이 만든 voice.json 이 정한다(기본 `mossnano`).
 
 ```bash
 pip install -r "$SKILL/scripts/requirements.txt"   # numpy, soundfile, faster-whisper
@@ -37,11 +38,19 @@ ffmpeg -version                                     # 없으면 설치 (음량 �
 ```
 
 - 목소리 설정 `voice.json` 이 있어야 한다. 없으면 먼저 `content-voice-model` 스킬로 만든다.
-- GPU가 없거나 화면·서버만 시험할 때는 `--engine dummy` (삐- 소리 가짜 엔진)로 전 과정을 돌릴 수 있다.
+- 엔진 없이 화면·서버·자막만 시험할 때는 `--engine dummy` (삐- 소리 가짜 엔진)로 전 과정을 돌릴 수 있다.
+
+### CPU에서 쓰는 요령
+
+- 생성 시간 ≈ 음성 길이 × RTF(`content-voice-model` 의 `--test` 가 알려 준다). 생성 전에 `plan` 의 예상 길이와 RTF로 걸리는 시간을 사용자에게 먼저 알린다.
+- 긴 대본은 걸어 두고 다른 일을 하거나 밤에 돌린다. 절전 모드로 들어가면 멈추니 전원 설정에서 잠자기를 끄게 한다. 멈춰도 `resume` 로 이어서 한다.
+- 스레드는 기본으로 모든 논리 코어를 쓴다. PC로 다른 일을 같이 하려면 `GWANGPO_THREADS=4` 처럼 줄인다.
+- 받아쓰기 검사는 CPU에서 `small` 모델(int8)을 쓴다. 더 빠르게: `--asr-model base`. 받아쓰기 없이 길이 검사만 하려면 faster-whisper 를 설치하지 않고 `--qa auto` 로 둔다. 검사를 모두 끄려면 `--qa off`.
+- 대본을 고쳐 다시 만들면 바뀐 문장만 새로 만든다. CPU에서는 이 캐시가 가장 큰 시간 절약이다.
 
 ## 작업 순서
 
-1. **나눠 보기(생성 전 확인).** GPU 없이 바로 끝난다. 숫자·영어가 어떻게 읽히는지 사용자에게 보여 준다.
+1. **나눠 보기(생성 전 확인).** 모델 없이 바로 끝난다. 숫자·영어가 어떻게 읽히는지 사용자에게 보여 준다.
    ```bash
    python "$SKILL/scripts/gwangpo.py" plan --script 대본.txt --lexicon lexicon.tsv
    ```
@@ -110,14 +119,16 @@ Runner("work/cache").run(job_dir, progress=print)   # progress 이벤트: status
 - **말을 반복하거나 끝에 웅얼거림**: `--qa retry` 확인, `--target-chars 80 --max-chars 120` 으로 조각을 줄인다.
 - **특정 단어를 계속 틀림**: 발음 사전에 넣는다. 영어 약어 전체를 한글로 읽히려면 settings `spell_acronyms: true`.
 - **조각 사이 쉼이 어색**: settings `pauses` (`sentence` 250 / `paragraph` 700 / `section` 1500 ms)를 조절하거나 `[쉼 N]`.
-- **GPU 메모리 부족**: 더 작은 모델(예: Qwen3-TTS 0.6B)로 voice.json 을 바꾸거나 다른 GPU 프로그램을 끈다.
-- **받아쓰기 검사가 꺼져 있음**: `faster-whisper` 가 없을 때다. `pip install faster-whisper` 후 다시 돌린다. CPU면 느리니 `--asr-model small`.
+- **너무 느림(CPU)**: 엔진을 `mossnano` 로, 받아쓰기는 `--asr-model base` 또는 `--qa off`, 다른 무거운 프로그램을 끈다. qwen3cpp 는 0.6B·Q4_K_M 모델이 더 빠르다.
+- **메모리 부족**: 다른 프로그램을 끄거나 더 작은 모델(qwen3cpp 0.6B)로 바꾼다. 광포 보이스 자체는 대본 길이와 상관없이 메모리를 거의 쓰지 않는다.
+- **받아쓰기 검사가 꺼져 있음**: `faster-whisper` 가 없을 때다. `pip install faster-whisper` 후 다시 돌린다.
 - **ffmpeg 없음**: WAV만 나오고 음량 보정을 건너뛴다(`loudness_normalized: false`). ffmpeg 을 설치한다.
 
 ## 검증 상태
 
-`scripts/tests/` (pytest 42개): 숫자 읽기 30가지, 조각 나누기, 30만 자 대본 나누기, 가짜 엔진으로 생성·캐시·한 조각 재생성·재시도·취소.
-약 2시간 분량 대본을 가짜 엔진으로 끝까지 생성해 확인했다. 실제 GPU 엔진(qwen3·voxcpm·gptsovits)은 이 클라우드 환경에서 돌려 보지 못했으니,
+`scripts/tests/` (pytest 44개): 숫자 읽기 30가지, 조각 나누기, 30만 자 대본 나누기, 가짜 엔진으로 생성·캐시·한 조각 재생성·재시도·취소,
+CPU 엔진 어댑터(mossnano·qwen3cpp)를 공식 함수·API 모양의 가짜 모듈/서버로 연결해 끝까지 생성.
+약 2시간 분량 대본을 가짜 엔진으로 끝까지 생성해 확인했다. 실제 모델은 이 클라우드 환경에서 받을 수 없어 돌려 보지 못했으니,
 사용자 PC에서 처음 쓸 때 `content-voice-model` 의 "첫 실행 점검"을 먼저 한다.
 
 ```bash
