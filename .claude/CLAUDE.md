@@ -20,17 +20,8 @@
 
 - 콘텐츠용
   - `content-blender`: Blender로 3D 모델·렌더·GLB 만들기
-  - `content-voice-dataset`: 광포 보이스 — 내 목소리 녹음 안내·녹음 대본, 녹음 정리(자르기·받아쓰기·교정) → 학습/복제용 데이터셋
-  - `content-voice-model`: 광포 보이스 — CPU용 TTS 엔진(MOSS-TTS-Nano 기본) 선택·설치, 제로샷 복제, 속도 측정, 블라인드 비교 → voice.json
-  - `content-tts-longform`: 광포 보이스 — 길이 제한 없는 대본 → 음성(MP3·WAV)·자막(SRT·VTT)·챕터
 - 웹 제작용
-  - `web-tts-server`: 광포 보이스 — 나만 쓰는 TTS API 서버(작업 큐·진행률·재생성·토큰 로그인)
-  - `web-voice-studio`: 광포 보이스 — 스튜디오 화면(대본 편집·생성·조각 수정·기록·발음 사전·녹음)
-
-광포 보이스 순서: `content-voice-dataset` → `content-voice-model` → `content-tts-longform` → `web-tts-server` → `web-voice-studio`.
-광포 보이스 서버·화면·목소리 데이터는 이 저장소(공개 사이트)에 넣지 않고, 사용자 PC의 별도 폴더나 비공개 저장소에 만든다.
-사용자 PC에는 GPU가 없다. 광포 보이스는 CPU로 돌리는 것을 기본으로 한다.
-광포 보이스 스킬 5개는 전역(Claude 계정 스킬 또는 `~/.claude/skills/`)에도 설치해 쓴다. 이 저장소의 사본을 고치면 전역 사본도 다시 설치한다.
+  - (아직 없음)
 
 ## 2. 운영 배포는 사용자가 "배포해"라고 명령할 때만 한다
 
